@@ -1,23 +1,34 @@
 import argparse
+from pathlib import Path
+from expense_tracker import service
+
+DEFAULT_DB = Path.home() / ".expense_tracker" / "expenses.json"
 
 
-def main() -> int:
+def main(argv=None) -> int:
 
     parser = argparse.ArgumentParser(description="Expense tracker CLI")
     subparsers = parser.add_subparsers(help="subcommand help")
 
-    add_expense_parser = subparsers.add_parser("add", help="Add an expense")
-    delete_expense_parser = subparsers.add_parser("delete", help="Delete an expense")
-    list_parser = subparsers.add_parser("list", help="List expenses")
-    summary_parser = subparsers.add_parser("summary", help="View a summary of expenses")
+    add = subparsers.add("add", help="Add an expense")
+    delete = subparsers.add("delete", help="Delete an expense")
+    ls = subparsers.add("list", help="List expenses")
+    summary = subparsers.add("summary", help="View a summary of expenses")
 
-    add_expense_parser.add_argument(
-        "--description", help="A description of the expense being added"
+    add.add_argument("--description", help="A description of the expense being added")
+    add.add_argument(
+        "--amount", type=float, help="The amount of the expense being added"
     )
-    add_expense_parser.add_argument(
-        "--amount", help="The amount of the expense being added"
-    )
+    add.add_argument("--category", default="General")
+    add.set_defaults(func=cmd_add)
 
-    args = parser.parse_args()
+    delete.add_argument("--id", "Id of the expense to be deleted")
+    delete.set_defaults(func=cmd_delete)
 
-    return 0
+    ls.set_defaults(func=cmd_ls)
+
+    summary.add_argument("--month", "Filter by month")
+    summary.set_defaults(func=cmd_summary)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
